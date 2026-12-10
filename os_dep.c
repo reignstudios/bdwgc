@@ -1775,6 +1775,24 @@ GC_get_stack_base(struct GC_stack_base *sb)
 #  define HAVE_GET_STACK_BASE
 #endif /* RTEMS && THREADS */
 
+#if defined(NACL) && defined(THREADS) && !defined(HAVE_GET_STACK_BASE)
+/*
+ * NaCl newlib does not provide `pthread_getattr_np` (see `NO_PTHREAD_GETATTR_NP`
+ * in `gcconfig.h`), so the generic pthread path never defines `HAVE_GET_STACK_BASE`.
+ * The previous fallback returned `GC_UNIMPLEMENTED`, forcing clients to wrap
+ * `GC_register_my_thread` in `GC_call_with_stack_base`.  Capture the approximate
+ * SP the same way `GC_call_with_stack_base` does — enough for the collector to
+ * scan this thread's stack under `sel_ldr`.
+ */
+GC_API int GC_CALL
+GC_get_stack_base(struct GC_stack_base *sb)
+{
+  STORE_APPROX_SP_TO(*(volatile ptr_t *)&sb->mem_base);
+  return GC_SUCCESS;
+}
+#  define HAVE_GET_STACK_BASE
+#endif /* NACL && THREADS */
+
 #ifndef HAVE_GET_STACK_BASE
 
 #  ifdef NEED_FIND_LIMIT
