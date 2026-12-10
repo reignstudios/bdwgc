@@ -2664,8 +2664,15 @@ void *emmalloc_memalign(size_t align, size_t lb);
 #  endif
 #  ifdef EMSCRIPTEN
 #    define OS_TYPE "EMSCRIPTEN"
-#    define DATASTART ((ptr_t)ALIGNMENT)
-#    define DATAEND ((ptr_t)ALIGNMENT)
+/*
+ * Former placeholders (`DATASTART`/`DATAEND` == `ALIGNMENT`) left an empty
+ * static-data range, so the collector never saw globals unless the client
+ * called `GC_add_roots`.  Emscripten exports the same `__global_base` /
+ * `__heap_base` symbols WASI uses; scan that range like WASI.
+ */
+extern char __global_base, __heap_base;
+#    define DATASTART ((ptr_t)(&__global_base))
+#    define DATAEND ((ptr_t)(&__heap_base))
 #    if defined(GC_THREADS) && !defined(CPPCHECK)
 #      error No multi-threading support yet
 #    endif

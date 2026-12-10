@@ -2,6 +2,10 @@
 The build system (at least autotools-based one) should detect and configure
 emscripten correctly.
 
+Static data: `DATASTART`/`DATAEND` use Emscripten's `__global_base` /
+`__heap_base` (same as WASI). Clients no longer need to call `GC_add_roots`
+solely to cover the main module's globals.
+
 Due to the limitations of webassembly, finding all roots on the stack needs
 more coordination with the code using the collector than on other platforms.
 There are two strategies for dealing with this:
