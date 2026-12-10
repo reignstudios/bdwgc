@@ -1085,6 +1085,14 @@ extern int _end[];
 #  define HEURISTIC1
 #  define NO_PTHREAD_GETATTR_NP
 #  define USE_MMAP_ANON
+/*
+ * sel_ldr rejects PROT_EXEC on anonymous mmap in the untrusted address
+ * space.  Default pages non-executable unless the client overrides by
+ * undefining NO_EXECUTE_PERMISSION before including the collector.
+ */
+#  ifndef NO_EXECUTE_PERMISSION
+#    define NO_EXECUTE_PERMISSION
+#  endif
 /* FIXME: Not real page size. */
 #  define GETPAGESIZE() 65536
 #  define MAX_NACL_GC_THREADS 1024
